@@ -1,40 +1,46 @@
-"""The One Reply That Ends Any Group-Chat Argument - make.fun entry.
+"""One reply to end the group chat: price the next screenshot.
 
-Variants considered (lessons check: 3 candidates, exact
-number/time evidence, ending on action or dialogue, title
-carries the hook):
-1. mock-official ruling with dishes penalty (picked: ends it by cost)
-2. lets vote emoji
-3. mom has spoken
-
-Gate: 1 to 280 characters in /output/entry.txt.
+Drafts: an emoji vote (starts round two), borrowed mum
+authority (not mine to use), and a mock-official ruling
+that makes continuing expensive: host Christmas, wash up.
+Fifteen words; the gate allows 280 characters.
 """
 
 import os
 
-# Revised after first draft (lessons check): exact
-# number/time evidence kept, ending lands on action.
-ENTRY = 'Ruling: whoever sends the next screenshot of this argument hosts Christmas and does the dishes.'
+# Peace through dishes: nobody wants the penalty.
+THE_RULING = (
+    "Ruling: whoever sends the next screenshot of this "
+    "argument hosts Christmas and does the dishes."
+)
 
 
-def validate(text):
-    assert 1 <= len(text) <= 280, len(text)
-    assert text.strip() == text
+def court_check(reply):
+    if len(reply.split()) > 25:
+        raise ValueError("rulings stay short")
+    if len(reply) > 280:
+        raise ValueError("over the gate")
+    if "dishes" not in reply:
+        raise ValueError("no penalty, no peace")
+    return reply
 
 
-def main():
-    validate(ENTRY)
-    try:
-        os.makedirs("/output", exist_ok=True)
-        out_path = "/output/entry.txt"
-    except OSError:
-        os.makedirs("./output", exist_ok=True)
-        out_path = "./output/entry.txt"
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(ENTRY)
-    print(f"({len(ENTRY)} chars, written to {out_path})")
+def post_it(reply):
+    for root in ("/output", "./output"):
+        try:
+            os.makedirs(root, exist_ok=True)
+            file_path = os.path.join(root, "entry.txt")
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(reply)
+            return file_path
+        except OSError:
+            continue
+    raise OSError("the chat is closed")
 
 
 if __name__ == "__main__":
-    main()
+    verdict = court_check(THE_RULING)
+    print(verdict)
+    # Revised: log the word count against the 25 cap.
+    print(len(verdict.split()), "words, posted to",
+          post_it(verdict))
